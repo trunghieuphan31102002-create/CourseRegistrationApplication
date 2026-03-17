@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Học Phần - Hệ Thống Đăng Ký Học Phần</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; }
+        .card-img-top { object-fit: cover; height: 180px; }
+        .course-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .course-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+        footer { margin-top: 60px; padding: 20px 0; background: #343a40; color: #adb5bd; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/home}">
+            <i class="bi bi-mortarboard-fill me-2"></i>CourseReg
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/courses}">
+                        <i class="bi bi-collection me-1"></i>Học Phần
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" th:href="@{/enroll}">
+                        <i class="bi bi-journal-check me-1"></i>Học Phần Của Tôi
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin/courses}">
+                        <i class="bi bi-gear me-1"></i>Quản Trị
+                    </a>
+                </li>
+            </ul>
+            <form class="d-flex me-3" th:action="@{/courses}" method="get">
+                <div class="input-group">
+                    <input class="form-control form-control-sm" type="search" name="search"
+                           th:value="${search}" placeholder="Tìm kiếm học phần..." aria-label="Tìm kiếm">
+                    <button class="btn btn-light btn-sm" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" th:href="@{/login}">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Đăng Nhập
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="nav-link" th:href="@{/register}">
+                        <i class="bi bi-person-plus me-1"></i>Đăng Ký
+                    </a>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span sec:authentication="name">Người dùng</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li sec:authorize="hasRole('STUDENT')">
+                            <a class="dropdown-item" th:href="@{/enroll}">
+                                <i class="bi bi-journal-check me-1"></i>Học Phần Của Tôi
+                            </a>
+                        </li>
+                        <li sec:authorize="hasRole('ADMIN')">
+                            <a class="dropdown-item" th:href="@{/admin/courses}">
+                                <i class="bi bi-gear me-1"></i>Quản Lý Học Phần
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Đăng Xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+
+    <div th:if="${param.alreadyEnrolled}" class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>Bạn đã đăng ký học phần này rồi.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-x-circle me-2"></i>Đã xảy ra lỗi. Vui lòng thử lại.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-collection-fill me-2 text-primary"></i>
+                <span th:if="${search != null and !search.isEmpty()}">
+                    Kết quả tìm kiếm cho "<span th:text="${search}" class="text-primary"></span>"
+                </span>
+                <span th:if="${search == null or search.isEmpty()}">Danh Sách Học Phần</span>
+            </h2>
+            <p class="text-muted mb-0" th:if="${search == null or search.isEmpty()}">Xem và đăng ký học phần</p>
+            <p class="text-muted mb-0" th:if="${search != null and !search.isEmpty()}">
+                <a th:href="@{/courses}" class="text-decoration-none">
+                    <i class="bi bi-x-circle me-1"></i>Xóa tìm kiếm
+                </a>
+            </p>
+        </div>
+        <span class="badge bg-primary fs-6"
+              th:text="${coursePage.totalElements} + ' học phần'">0 học phần</span>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:if="${not #lists.isEmpty(coursePage.content)}">
+        <div class="col" th:each="course : ${coursePage.content}">
+            <div class="card h-100 course-card shadow-sm">
+                <img th:src="${course.image != null and !course.image.isEmpty()} ? ${course.image} : 'https://placehold.co/400x180?text=No+Image'"
+                     class="card-img-top"
+                     th:alt="${course.name}"
+                     onerror="this.src='https://placehold.co/400x180?text=No+Image'">
+                <div class="card-body d-flex flex-column">
+                    <span class="badge bg-secondary mb-2 w-auto align-self-start"
+                          th:text="${course.category.name}">Danh mục</span>
+                    <h5 class="card-title fw-semibold" th:text="${course.name}">Tên học phần</h5>
+                    <p class="card-text text-muted mb-1">
+                        <i class="bi bi-person-workspace me-1"></i>
+                        <span th:text="${course.lecturer}">Giảng viên</span>
+                    </p>
+                    <p class="card-text text-muted">
+                        <i class="bi bi-award me-1"></i>
+                        <span th:text="${course.credits} + ' tín chỉ'">0 tín chỉ</span>
+                    </p>
+                    <div class="mt-auto">
+                        <form th:action="@{/enroll/{id}(id=${course.id})}" method="post"
+                              sec:authorize="hasRole('STUDENT')">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-plus-circle me-1"></i>Đăng Ký Ngay
+                            </button>
+                        </form>
+                        <a th:href="@{/login}" class="btn btn-outline-primary w-100"
+                           sec:authorize="isAnonymous()">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập để đăng ký
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(coursePage.content)}" class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted"></i>
+        <p class="text-muted mt-3 fs-5">Không tìm thấy học phần nào.</p>
+    </div>
+
+    <nav class="mt-5" th:if="${totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/courses(page=${currentPage - 1}, search=${search})}">
+                    <i class="bi bi-chevron-left"></i> Trước
+                </a>
+            </li>
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${i == currentPage} ? 'active'">
+                <a class="page-link" th:href="@{/courses(page=${i}, search=${search})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/courses(page=${currentPage + 1}, search=${search})}">
+                    Tiếp <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <p class="mb-0">&copy; 2026 Hệ Thống Đăng Ký Học Phần &mdash; Xây dựng bằng Spring Boot &amp; Thymeleaf</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
