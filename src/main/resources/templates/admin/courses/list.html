@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị - Quản Lý Học Phần</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: 700; font-size: 1.3rem; }
+        footer { margin-top: 60px; padding: 20px 0; background: #343a40; color: #adb5bd; }
+        .table-img { width: 60px; height: 45px; object-fit: cover; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/admin/courses}">
+            <i class="bi bi-gear-fill me-2"></i>Trang Quản Trị
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/admin/courses}">
+                        <i class="bi bi-collection me-1"></i>Học Phần
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/home}">
+                        <i class="bi bi-house me-1"></i>Trang Chủ
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span sec:authentication="name">Admin</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <form th:action="@{/logout}" method="post">
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Đăng Xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+
+    <div th:if="${param.success != null and param.success[0] == 'created'}"
+         class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>Tạo học phần thành công.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.success != null and param.success[0] == 'updated'}"
+         class="alert alert-info alert-dismissible fade show">
+        <i class="bi bi-pencil-check me-2"></i>Cập nhật học phần thành công.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${param.success != null and param.success[0] == 'deleted'}"
+         class="alert alert-warning alert-dismissible fade show">
+        <i class="bi bi-trash me-2"></i>Xóa học phần thành công.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0"><i class="bi bi-collection-fill me-2 text-danger"></i>Quản Lý Học Phần</h2>
+            <p class="text-muted mb-0" th:text="${#lists.size(courses)} + ' học phần trong hệ thống'">0 học phần</p>
+        </div>
+        <a th:href="@{/admin/courses/create}" class="btn btn-danger">
+            <i class="bi bi-plus-circle me-1"></i>Thêm Học Phần Mới
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Ảnh</th>
+                            <th>Tên Học Phần</th>
+                            <th>Số Tín Chỉ</th>
+                            <th>Giảng Viên</th>
+                            <th>Danh Mục</th>
+                            <th class="text-center">Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(courses)}">
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox display-6"></i>
+                                <p class="mt-2 mb-0">Chưa có học phần nào. Hãy thêm mới!</p>
+                            </td>
+                        </tr>
+                        <tr th:each="course, stat : ${courses}">
+                            <td th:text="${stat.count}" class="text-muted">1</td>
+                            <td>
+                                <img th:src="${course.image != null and !course.image.isEmpty()} ? ${course.image} : 'https://placehold.co/60x45?text=N/A'"
+                                     class="table-img"
+                                     th:alt="${course.name}"
+                                     onerror="this.src='https://placehold.co/60x45?text=N/A'">
+                            </td>
+                            <td class="fw-semibold" th:text="${course.name}">Tên học phần</td>
+                            <td>
+                                <span class="badge bg-primary" th:text="${course.credits} + ' TC'">0 TC</span>
+                            </td>
+                            <td th:text="${course.lecturer}">Giảng viên</td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${course.category.name}">Danh mục</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/admin/courses/edit/{id}(id=${course.id})}"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-pencil"></i> Sửa
+                                </a>
+                                <form th:action="@{/admin/courses/delete/{id}(id=${course.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn có chắc muốn xóa học phần này?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Xóa
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer class="text-center">
+    <div class="container">
+        <p class="mb-0">&copy; 2026 Hệ Thống Đăng Ký Học Phần &mdash; Trang Quản Trị</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
